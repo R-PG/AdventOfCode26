@@ -3,6 +3,7 @@
 #include <sstream>
 #include <unordered_map>
 #include <algorithm>
+#include <vector>
 
 std::string line;
 std::unordered_map<int,int> counts;
@@ -17,13 +18,9 @@ int main()
         counts[id]++;
     }
 
-    int result{1};
+    std::vector<std::pair<int,int>> counts_vector(counts.begin(), counts.end());
 
-    for (int i{0}; i < 3; ++i)
-    {
-        auto elem = std::ranges::max_element(counts, std::ranges::less{}, &std::unordered_map<int,int>::value_type::second);
-        result *= elem->first;
-        counts.erase(elem);
-    }
-    std::cout << result << std::endl;
+    std::ranges::sort(counts_vector, std::ranges::greater{}, &std::pair<int,int>::second);
+
+    std::cout << counts_vector[0].first * counts_vector[1].first * counts_vector[2].first << std::endl;
 }

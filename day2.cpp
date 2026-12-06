@@ -1,11 +1,9 @@
-#include <algorithm>
 #include <iostream>
-#include <numeric>
 #include <sstream>
 #include <string>
-#include <vector>
+#include <map>
 
-std::vector<int> program;
+std::map<int,int> program;
 
 int
 get_color_index (char c)
@@ -42,10 +40,14 @@ get_color_index (char c)
     }
 };
 
+inline int modulo(int a, int b)
+{
+    return ((a % b) + b) % b;
+}
+
 int
 main ()
 {
-  program.emplace_back (get_color_index ('r'));
   {
     std::string line;
     std::getline (std::cin, line);
@@ -53,13 +55,23 @@ main ()
     std::istringstream iss (line);
     while (iss >> color)
       {
-        program.emplace_back (get_color_index (color));
+        program[get_color_index (color)]++;
       }
   }
-  std::adjacent_difference (program.begin (), program.end (),
-                            program.begin ());
-  std::cout << std::transform_reduce (
-      program.begin () + 1, program.end (), 0, std::plus{},
-      [] (const int &index) { return (index > 0) ? index : index + 6; })
-            << std::endl;
+
+  int result{0}, prev{0}, next{0};
+
+  do
+  {
+    if (program[next])
+    {
+        int dist = next - prev;
+        result += (dist > 0) ? dist : dist + 6; 
+        result += 6 * (program[next] - 1);
+        prev = next;
+    }
+    next = modulo(next - 1, 6);
+  } while (next > 0);
+  
+  std::cout << result << std::endl;
 }

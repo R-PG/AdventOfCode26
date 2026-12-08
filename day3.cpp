@@ -1,31 +1,8 @@
 #include <iostream>
-#include <unordered_set>
+#include <set>
 
-struct PairHash {
-    template <class A, class B>
-    std::size_t operator()(const std::pair<A, B>& p) const {
-        std::size_t seed = std::hash<A>{}(p.first);
-        // boost::hash_combine-style mixing
-        seed ^= std::hash<B>{}(p.second) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
-        return seed;
-    }
-};
-
-std::unordered_set<std::pair<size_t, size_t>, PairHash> trees;
+std::set<std::pair<size_t, size_t>> trees;
 size_t N;
-
-size_t count_squares(size_t x, size_t y)
-{
-    size_t x1{x - 1}, y1{y - 1}, squares{0};
-    for (; x1 < N && y1 < N; --x1, --y1)
-    {
-        if (trees.contains({x1,y1}) && trees.contains({x1,y}) && trees.contains({x,y1}))
-        {
-            squares++;
-        }
-    }
-    return squares;
-}
 
 int
 main ()
@@ -55,9 +32,34 @@ main ()
 
   size_t total{0};
 
-  for (auto& [x, y] : trees)
+  while (!trees.empty())
   {
-    total += count_squares(x, y);
+    auto it = trees.begin();
+    auto [x,y] = *it;
+
+    // std::cout << "Test: " << x << y << std::endl;
+
+    for (size_t diag{1}; diag < N; ++diag)
+    {
+        for (int i{0}; i <= diag; ++i)
+        {
+            for (int j{0}; j <= diag; ++j)
+            {
+                if (i + j == diag)
+                {
+                    // std::cout << i << j << std::endl;
+                    if (trees.contains({x + i, y + j}) && trees.contains({x + j, y - i}) && trees.contains({x + i + j, y - i + j}))
+                    {
+                        total++;
+                    }
+                }
+            }
+        }
+
+        // std::cout << std::endl;
+    }
+
+    trees.erase(it);
   }
 
   std::cout << total << std::endl;

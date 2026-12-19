@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <regex>
 #include <string>
@@ -54,7 +55,27 @@ bksp (const int &a)
   return a / 10;
 }
 
+std::unordered_set<int> values;
 std::vector<std::function<int (const int &)>> operations;
+
+void
+develop_op (std::vector<int> path)
+{
+  for (int i{ 0 }; i < operations.size (); ++i)
+    {
+      int new_val = operations[i](path.back ());
+      if (new_val < 10000 && std::ranges::find (path, new_val) == path.end ())
+        {
+          auto [_, inserted] = values.emplace (new_val);
+          if (inserted)
+            {
+              path.push_back (new_val);
+              develop_op (path);
+              path.pop_back ();
+            }
+        }
+    }
+}
 
 int
 main ()
@@ -105,18 +126,7 @@ main ()
         }
     }
 
-  std::unordered_set<int> values;
-
-  for (size_t i{ 0 }; i < operations.size (); ++i)
-    {
-      for (size_t j{ 0 }; j < operations.size (); ++j)
-        {
-          for (size_t k{ 0 }; k < operations.size (); ++k)
-            {
-              values.emplace (operations[i](operations[j](operations[k](0))));
-            }
-        }
-    }
+  develop_op ({ 0 });
 
   int res{ 0 };
 
